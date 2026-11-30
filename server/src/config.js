@@ -114,6 +114,9 @@ export function resolveDevices() {
       secret: clean(d.secret || d.accessSecret),
       region: regionOf(d),
       ingestToken: clean(d.ingestToken || d.ingest_token),
+      // true → al recibir lectura local se deja de sondear Tuya para esa casa.
+      // false/omitido → modo híbrido: local + nube (V/I/P desde la nube).
+      localOnly: Boolean(d.localOnly),
     }));
   }
 

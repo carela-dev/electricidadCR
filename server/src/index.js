@@ -173,12 +173,29 @@ const ws = attachSocket(io, ctx);
 log.info('Socket.IO listo (websocket + polling, autenticado por casa)');
 
 // ---------------------------------------------------------------- ingesta local (LAN)
+// Campos de medición que, si el agente local no envía, se completan con la
+// última lectura de la nube (modo híbrido: local + Tuya Cloud).
+const MERGE_KEYS = ['voltage_l1', 'voltage_l2', 'voltage_l3', 'current', 'power', 'power_factor'];
+const MERGE_MAX_AGE_MS = 30 * 60_000;
+
 /**
  * Aplica una lectura recibida de un agente local: la guarda, la emite por
- * Socket.IO, la sincroniza y —la primera vez— detiene el sondeo a Tuya Cloud
- * de esa casa (así ya no consume cuota de API).
+ * Socket.IO y la sincroniza. Por defecto mantiene el sondeo a Tuya (modo
+ * híbrido, para V/I/P); si la casa tiene `localOnly: true`, lo detiene.
  */
 ctx.ingest = async (house, snapshot) => {
+  house.localIngest = true;
+
+  // Completar campos de medición ausentes con la última lectura de la nube.
+  const last = house.latest;
+  if (last && snapshot.ts - last.ts <= MERGE_MAX_AGE_MS) {
+    for (const k of MERGE_KEYS) {
+      if (snapshot[k] === null || snapshot[k] === undefined) {
+        snapshot[k] = last[k] ?? null;
+      }
+    }
+  }
+
   house.latest = snapshot;
   await house.store.append(snapshot);
   ws.emitReading(house.device.id, snapshot);
@@ -187,16 +204,14 @@ ctx.ingest = async (house, snapshot) => {
   house.state.lastPollOk = true;
   house.state.lastError = null;
 
-  if (house.kind !== 'local') {
+  if (house.device.localOnly && house.source && house.kind !== 'local') {
     house.kind = 'local';
     if (house.timer) {
       clearTimeout(house.timer);
       house.timer = null;
     }
-    if (house.source) {
-      house.source = null;
-      log.info(`«${house.device.name}»: lectura local activa — se detiene el sondeo a Tuya Cloud`);
-    }
+    house.source = null;
+    log.info(`«${house.device.name}»: localOnly activo — se detiene el sondeo a Tuya Cloud`);
   }
 };
 

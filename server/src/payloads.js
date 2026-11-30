@@ -48,6 +48,8 @@ export function statusPayload(ctx, house) {
     attempts: house.state.attempts,
     dpsCodes: house.codes || [],
     backfill: house.backfill || null,
+    localIngest: Boolean(house.localIngest),
+    localOnly: Boolean(house.device.localOnly),
     sync: ctx.sync.describe(),
     serverTime: Date.now(),
     uptime: Math.round(process.uptime()),

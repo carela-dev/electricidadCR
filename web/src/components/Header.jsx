@@ -34,6 +34,12 @@ export default function Header({ device, status, latest, socketConnected, now, t
       </Chip>
     );
 
+  const localChip = status?.localIngest ? (
+    <Chip dot tone="ok" title="Agente local activo: energía, saldo y temperatura por LAN (tiempo real)">
+      🏠 Local LAN
+    </Chip>
+  ) : null;
+
   const online = latest ? latest.online !== false : device?.online !== false;
   const hasIssue = Boolean(status && status.lastError);
   const updatedAt = latest?.ts || status?.lastPollAt;
@@ -55,6 +61,7 @@ export default function Header({ device, status, latest, socketConnected, now, t
 
       <div className="chips">
         {sourceChip}
+        {localChip}
         {socketConnected ? (
           <Chip dot tone="ok" title="Canal de tiempo real activo (Socket.IO)">
             En vivo
