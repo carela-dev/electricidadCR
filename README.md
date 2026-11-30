@@ -401,6 +401,19 @@ sudo systemctl enable --now tuya-agent
 - Los tokens de ingesta son secretos: solo en `config.json` del dispositivo y en las
   variables de Render; nunca en el repositorio.
 
+### 13.5 Modo híbrido (firmware sin V/I/P por LAN)
+
+Algunos breakers (firmware v3.5) no envían el paquete de medición `phase_a` por LAN. El agente
+puede enviar solo `total_forward_energy`, `balance_energy` y `temp_current`, y el backend completa
+**voltaje, corriente y potencia con la última lectura de Tuya Cloud**:
+
+- energía, saldo y temperatura se actualizan en tiempo real (cada `intervalSeconds`, p. ej. 45 s);
+- V/I/P se refrescan cada `TUYA_POLL_INTERVAL_MS` (5 min) desde la nube;
+- la cabecera muestra el chip **“🏠 Local LAN”** cuando hay ingesta local activa.
+
+Si tu firmware sí expone `phase_a` localmente, añade `"localOnly": true` a esa casa en
+`TUYA_DEVICES` para dejar de consumir la API de Tuya por completo.
+
 Licencia MIT. Proyecto de ejemplo sin afiliación con Tuya ni con el fabricante del LY-C100A.
 
 ---
