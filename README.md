@@ -313,7 +313,11 @@ documentación de Tuya). Cada sondeo de cada casa consume 1 llamada, más 1 de d
 | --- | --- | --- |
 | `10000` | tiempo real | ≈ 518 000 ❌ |
 | `120000` | equilibrado | ≈ 43 000 |
-| `300000` | **cabe en el paquete Trial** | **≈ 17 500** ✅ |
+| `300000` | 2 casas: cabe en el paquete Trial | ≈ 17 500 ✅ |
+| **`420000`** | **3 casas: recomendado** | **≈ 18 500** ✅ |
+
+> Con **3 casas**, 5 min (`300000`) serían ≈ 25 900 llamadas/mes: demasiado justo para el paquete
+> de 26 000. Usa **7 min (`420000`)** para dejar margen a tokens, detalles y reintentos.
 
 Si Tuya responde `28841004 (IoT Core trial quota is exhausted)`, el backend:
 
